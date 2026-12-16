@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Presupuestos — Avila Picnic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --slate: #607A7D;
+      --terracotta: #D45529;
+      --ink: #2B2F33;
+      --muted: #586069;
+      --row-bg: #F3F5F6;
+      --border: #E2E6E9;
+      --ui-bg: #181C20;
+      --ui-card: #22272E;
+      --ui-border: #323942;
+      --ui-text: #E6EDF3;
+      --ui-muted: #9AA5B1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #2C3138;
+      color: var(--ui-text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ================= LEFT EDITOR PANEL ================= */
+    .editor-panel {
+      width: 440px;
+      min-width: 400px;
+      max-width: 480px;
+      background: var(--ui-bg);
+      border-right: 1px solid var(--ui-border);
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      flex-shrink: 0;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .editor-header h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .editor-header span {
+      font-size: 11px;
+      color: var(--terracotta);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--terracotta);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #BE4820;
+    }
+
+    .btn-secondary {
+      background: var(--slate);
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background: #4F6669;
+    }
+
+    .btn-ghost {
+      background: #2B3139;
+      color: var(--ui-text);
+      border: 1px solid var(--ui-border);
+    }
+    .btn-ghost:hover {
+      background: #363E48;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: rgba(220, 53, 69, 0.16);
+      color: #FF7B86;
+      border: 1px solid rgba(220, 53, 69, 0.35);
+    }
+    .btn-danger:hover {
+      background: rgba(220, 53, 69, 0.28);
+    }
+
+    .section-card {
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ui-muted);
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--ui-muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #161A1E;
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--terracotta);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+      line-height: 1.4;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .item-editor-card {
+      background: #1A1E24;
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .item-editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--ui-muted);
+      font-weight: 600;
+    }
+
+    .presets-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-chip {
+      background: #2A323B;
+      border: 1px solid #3D4754;
+      color: #DCE4EC;
+      font-size: 10.5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .preset-chip:hover {
+      border-color: var(--terracotta);
+      color: #fff;
+    }
+
+    /* ================= RIGHT PREVIEW PANEL ================= */
+    .preview-panel {
+      flex: 1;
+      padding: 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    #pdf-document {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* ================= A4 PDF PAGE DESIGN ================= */
+    .pdf-page {
+      width: 210mm;
+      height: 297mm;
+      background: #FFFFFF;
+      color: var(--ink);
+      position: relative;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 18mm 18mm 14mm 27mm;
+    }
+
+    /* Left slate vertical accent bar */
+    .pdf-page::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 11.5mm;
+      background: var(--slate);
+    }
+
+    /* Typography matching original PDF */
+    .font-serif-brand {
+      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+      color: var(--terracotta);
+      font-weight: 500;
+    }
+
+    /* PAGE 1 HEADER */
+    .p1-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12mm;
+    }
+
+    .budget-title {
+      font-size: 33pt;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .meta-table {
+      font-size: 9.5pt;
+      border-collapse: collapse;
+    }
+
+    .meta-table td {
+      padding: 1.5px 0;
+      vertical-align: top;
+    }
+
+    .meta-label {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--terracotta);
+      padding-right: 14px !important;
+      letter-spacing: 0.06em;
+      font-size: 9.5pt;
+      white-space: nowrap;
+    }
+
+    .meta-value {
+      color: var(--ink);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 9.5pt;
+      letter-spacing: 0.03em;
+    }
+
+    /* CLIENT & EVENT INFO */
+    .client-event-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8mm;
+      gap: 10mm;
+    }
+
+    .client-block {
+      flex: 1.2;
+    }
+
+    .client-name {
+      font-size: 20pt;
+      letter-spacing: 0.08em;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .client-address {
+      font-size: 9.8pt;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .event-block {
+      flex: 0.95;
+    }
+
+    .event-block-title {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--terracotta);
+      font-size: 10pt;
+      letter-spacing: 0.2em;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+    }
+
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.2pt;
+    }
+
+    .event-table td {
+      padding: 2px 0;
+      vertical-align: top;
+    }
+
+    .event-table td:first-child {
+      font-weight: 700;
+      width: 34mm;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    /* BUDGET ITEMS TABLE */
+    .budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 5mm;
+    }
+
+    .budget-table thead th {
+      background: var(--slate);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 10.5pt;
+      padding: 3.2mm 3.5mm;
+      text-align: left;
+      letter-spacing: 0.02em;
+    }
+
+    .budget-table thead th.col-cant,
+    .budget-table tbody td.col-cant {
+      text-align: center;
+      width: 16mm;
+    }
+
+    .budget-table thead th.col-price,
+    .budget-table tbody td.col-price {
+      text-align: center;
+      width: 24mm;
+    }
+
+    .budget-table thead th.col-total,
+    .budget-table tbody td.col-total {
+      text-align: center;
+      width: 26mm;
+    }
+
+    .budget-table tbody tr.row-main {
+      background: var(--row-bg);
+    }
+
+    .budget-table tbody tr.row-main td {
+      padding: 3.5mm 3.5mm;
+      vertical-align: middle;
+      border-bottom: 1px solid #E5E9EC;
+    }
+
+    .budget-table tbody tr.row-section-header td {
+      background: #FFFFFF;
+      padding: 4mm 3.5mm 2.2mm 3.5mm;
+      font-weight: 700;
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .budget-table tbody tr.row-additional {
+      background: #FFFFFF;
+    }
+
+    .budget-table tbody tr.row-additional td {
+      padding: 2.8mm 3.5mm;
+      vertical-align: middle;
+      border-bottom: 1px solid #EEF1F3;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 9.3pt;
+      color: var(--ink);
+      margin-bottom: 2px;
+      line-height: 1.35;
+    }
+
+    .item-desc {
+      font-size: 8.5pt;
+      color: #3B4046;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .num-cell {
+      font-size: 9.5pt;
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* TOTALS BOX */
+    .totals-box {
+      background: var(--row-bg);
+      padding: 4mm 4.5mm;
+      margin-top: 2mm;
+      margin-bottom: 5mm;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4mm 0;
+      font-size: 9.5pt;
+      color: var(--ink);
+    }
+
+    .totals-row.subtotal-row {
+      font-weight: 700;
+    }
+
+    .totals-row.iva-row {
+      font-weight: 500;
+      color: #3D434A;
+    }
+
+    .totals-row.grand-total {
+      font-weight: 700;
+      font-size: 10.5pt;
+      padding-top: 2mm;
+    }
+
+    .totals-note {
+      font-size: 8pt;
+      color: var(--muted);
+      margin-top: 2mm;
+      font-style: italic;
+    }
+
+    /* PAGE FOOTER */
+    .page-footer {
+      margin-top: auto;
+      padding-top: 3mm;
+    }
+
+    .footer-light-rule {
+      border: none;
+      border-top: 1px solid #E5E8EB;
+      margin: 0 0 4mm 0;
+    }
+
+    .footer-conditions-note {
+      font-size: 9pt;
+      color: var(--ink);
+      line-height: 1.5;
+      margin: 0 0 4.5mm 0;
+    }
+
+    .footer-orange-rule {
+      border: none;
+      border-top: 2.5px solid var(--terracotta);
+      margin: 0 0 3.5mm 0;
+    }
+
+    .footer-credit {
+      font-size: 9pt;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* CONDITIONS PAGES (PAGES 2 & 3) */
+    .cond-header {
+      font-size: 14.5pt;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin: 2mm 0 8mm 0;
+      line-height: 1.3;
+    }
+
+    .cond-list {
+      margin: 0;
+      padding-left: 6.5mm;
+      font-size: 9.7pt;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .cond-list li {
+      margin-bottom: 3.5mm;
+      padding-left: 1.5mm;
+      text-align: left;
+    }
+
+    /* ================= PRINT / PDF MEDIA RULES ================= */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        display: block !important;
+      }
+      .editor-panel {
+        display: none !important;
+      }
+      .preview-panel {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #pdf-document {
+        gap: 0 !important;
+        display: block !important;
+      }
+      .pdf-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .pdf-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= LEFT EDITOR PANEL ================= -->
+  <aside class="editor-panel">
+    <div class="editor-header">
+      <div>
+        <span>Avila Picnic • Liro Producciones</span>
+        <h1>Generador de Presupuestos</h1>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btn-download-pdf" title="Descarga el PDF automáticamente">
+        ⬇ Descargar PDF
+      </button>
+      <button class="btn btn-secondary" id="btn-print-pdf" title="Guardar PDF vectorial de máxima calidad">
+        🖨 Imprimir / PDF
+      </button>
+    </div>
+
+    <!-- Datos Generales -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Datos del Presupuesto y Evento</span>
+        <button class="btn btn-ghost btn-sm" id="btn-inc-num">+1 N°</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Cliente</label>
+          <input type="text" id="in-client" />
+        </div>
+        <div class="form-group full">
+          <label>Dirección / Locación del evento</label>
+          <input type="text" id="in-address" />
+        </div>
+        <div class="form-group">
+          <label>Fecha Presupuesto</label>
+          <input type="text" id="in-budget-date" />
+        </div>
+        <div class="form-group">
+          <label>Budget N°</label>
+          <input type="text" id="in-budget-num" />
+        </div>
+        <div class="form-group">
+          <label>Día del Evento</label>
+          <input type="text" id="in-event-date" />
+        </div>
+        <div class="form-group">
+          <label>N° Personas</label>
+          <input type="text" id="in-guests" />
+        </div>
+        <div class="form-group full">
+          <label>Hora / Duración</label>
+          <input type="text" id="in-event-time" />
+        </div>
+        <div class="form-group">
+          <label>Moneda</label>
+          <select id="in-currency">
+            <option value="€">€ (Euros - Tasa BCV)</option>
+            <option value="$">$ (USD)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>IVA 16%</label>
+          <select id="in-iva">
+            <option value="no">No incluye IVA</option>
+            <option value="yes">Incluir IVA 16%</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Nota debajo de totales (opcional)</label>
+          <input type="text" id="in-totals-note" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Plantillas Rápidas -->
+    <div class="section-card">
+      <div class="section-title"><span>Agregar Rápido (Catálogo)</span></div>
+      <div class="presets-wrap">
+        <button class="preset-chip" data-preset="mesas50">+ Mesas y Sillas 50p (€760)</button>
+        <button class="preset-chip" data-preset="paint10">+ Picnic & Paint 10p (€320)</button>
+        <button class="preset-chip" data-preset="kits40">+ 40 Kits Pintura (€12 c/u)</button>
+        <button class="preset-chip" data-preset="casamorada_dia">+ Casa Morada Diurno 5h (€80/h)</button>
+        <button class="preset-chip" data-preset="casamorada_noche">+ Casa Morada Nocturno (€96/h)</button>
+        <button class="preset-chip" data-preset="casamorada_ext">+ Extensión Personal Nocturno (€120)</button>
+      </div>
+    </div>
+
+    <!-- Items Principales -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Ítems Principales</span>
+        <button class="btn btn-ghost btn-sm" id="btn-add-main">+ Agregar</button>
+      </div>
+      <div id="main-items-editor"></div>
+    </div>
+
+    <!-- Items Adicionales -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Ítems Adicionales</span>
+        <button class="btn btn-ghost btn-sm" id="btn-add-extra">+ Agregar</button>
+      </div>
+      <div id="extra-items-editor"></div>
+    </div>
+
+    <!-- Condiciones -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Condiciones (1 línea = 1 punto)</span>
+        <button class="btn btn-ghost btn-sm" id="btn-reset-default">Restaurar Molina</button>
+      </div>
+      <div class="form-group">
+        <label>Página 2 (Puntos 1 al 9)</label>
+        <textarea id="in-cond-p2" rows="7"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Página 3 (Puntos 10 al 16)</label>
+        <textarea id="in-cond-p3" rows="6"></textarea>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= RIGHT LIVE PREVIEW ================= -->
+  <main class="preview-panel">
+    <div id="pdf-document">
+      <!-- PAGE 1: BUDGET -->
+      <section class="pdf-page" id="page-1">
+        <div class="p1-header">
+          <h1 class="font-serif-brand budget-title">BUDGET</h1>
+          <table class="meta-table">
+            <tr>
+              <td class="meta-label">DATE:</td>
+              <td class="meta-value" id="out-budget-date"></td>
+            </tr>
+            <tr>
+              <td class="meta-label">BUDGET N°</td>
+              <td class="meta-value" id="out-budget-num"></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="client-event-row">
+          <div class="client-block">
+            <h2 class="font-serif-brand client-name" id="out-client"></h2>
+            <p class="client-address">Dirección del evento: <span id="out-address"></span></p>
+          </div>
+          <div class="event-block">
+            <h3 class="event-block-title">DATOS DEL EVENTO</h3>
+            <table class="event-table">
+              <tr>
+                <td>DÍA:</td>
+                <td id="out-event-date"></td>
+              </tr>
+              <tr>
+                <td>HORA:</td>
+                <td id="out-event-time"></td>
+              </tr>
+              <tr>
+                <td>N° PERSONAS:</td>
+                <td id="out-guests"></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <table class="budget-table">
+          <thead>
+            <tr>
+              <th>ITEM - Opciones</th>
+              <th class="col-cant">Cant.</th>
+              <th class="col-price">Precio</th>
+              <th class="col-total">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="out-items-body"></tbody>
+        </table>
+
+        <div class="totals-box" id="out-totals-box"></div>
+
+        <div class="page-footer">
+          <hr class="footer-light-rule" />
+          <p class="footer-conditions-note">
+            Ciertas condiciones aplican (Leer "Condiciones para aprobación del evento")<br />
+            @Avila Picnic
+          </p>
+          <hr class="footer-orange-rule" />
+          <p class="footer-credit">Designed by Liro Producciones.</p>
+        </div>
+      </section>
+
+      <!-- PAGE 2: CONDICIONES 1-9 -->
+      <section class="pdf-page" id="page-2">
+        <h2 class="font-serif-brand cond-header">CONDICIONES PARA APROBACIÓN DEL EVENTO</h2>
+        <ol class="cond-list" id="out-cond-p2" start="1"></ol>
+        <div class="page-footer">
+          <hr class="footer-orange-rule" />
+          <p class="footer-credit">Designed by Liro Producciones.</p>
+        </div>
+      </section>
+
+      <!-- PAGE 3: CONDICIONES 10-16 -->
+      <section class="pdf-page" id="page-3">
+        <h2 class="font-serif-brand cond-header">CONDICIONES PARA APROBACIÓN DEL EVENTO</h2>
+        <ol class="cond-list" id="out-cond-p3" start="10"></ol>
+        <div class="page-footer">
+          <hr class="footer-orange-rule" />
+          <p class="footer-credit">Designed by Liro Producciones.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_COND_P2 = [
+      'Todo Presupuesto tendrá un plazo no mayor a cinco (5) días hábiles para su aprobación. Una vez vencido el lapso, el Cliente deberá solicitar el ajuste correspondiente en caso de ser necesario, para verificar disponibilidad del material solicitado para su evento.',
+      'Los plazos para realizar el pago van a ser del 50% al momento de aprobar el Presupuesto, entregándose el dinero en La Castellana y el 50% restante el día del evento, antes de realizar el montaje.',
+      'Las formas de pago permitidas son Zelle (pago único por el total); Cash (efectivo en USD o Euros), Transferencia bancaria o Pago Móvil (tasa BCV), Mony de Mercantil Panamá.',
+      'El cliente se compromete a pagar los gastos generados por siniestros, daños y/o pérdidas de cualquier producto que forme parte del montaje.',
+      'Cualquier modificación que el Cliente quiera realizar al Presupuesto, deberá notificarla con 10 días hábiles de antelación con respecto a la fecha del evento.',
+      'En caso de que el cliente suspenda el evento, por concepto de indemnización, se reservará el 50% del monto total del Presupuesto para futuras contrataciones según la disponibilidad de la agenda.',
+      'La empresa no se hace responsable si llegado el día del evento, hay impedimento de parte de los que laboran en el lugar de la celebración en cuanto a la colocación de algún mobiliario o por algún impedimento climático, servicios básicos y otros fallos de terceros.',
+      'Los precios de mobiliario y artículos decorativos se mantienen únicamente para el presente Presupuesto. Si el evento queda pospuesto, se realizará un ajuste de los rubros que lo requieran.',
+      'La empresa seguirá la hora de montaje y desmontaje programada con El Cliente. Si al momento del montaje o desmontaje el cliente no está dispuesto o no permite retirar o colocar el mobiliario, generando retrasos a nuestro equipo, deberá cancelar 40$ adicionales al importe total por concepto de gastos adicionales de transporte y logística.'
+    ];
+
+    const DEFAULT_COND_P3 = [
+      'En caso de que la locación en donde se hará el montaje requiera que nuestro equipo suba escaleras, se cobrará un adicional de 20$ por cada piso que se deba subir.',
+      'En caso de contratar nuestra opción de "Picnic and paint", el contratante deberá utilizar las pinturas suministradas por el equipo de Avila Picnic o, en su defecto, consultar al equipo por el uso de alguna otra pintura distinta. En caso de falta de participantes el día del evento, los lienzos no utilizados son propiedad del contratante.',
+      'La contratación de nuestros servicios permite al contratante contar con el mobiliario y los suministros indicados en el presupuesto, sin embargo, el presupuesto no transfiere propiedad a los mobiliarios o suministros entregados al contratante a excepción de los lienzos y arreglos de globos que, con la contratación, pasarán a ser propiedad del contratante.',
+      'Ciertas condiciones aplicarán para ubicaciones del evento en caso de encontrarse fuera del área metropolitana de la ciudad de Caracas.',
+      'Con la reservación de nuestros servicios, se asume que el cliente leyó las condiciones establecidas y está totalmente de acuerdo con lo expuesto.',
+      'Nuestros precios no incluyen IVA salvo se muestre en el desglose.',
+      'NO REQUIERE FIRMA.'
+    ];
+
+    const DEFAULT_STATE = {
+      client: 'MOLINA VIAJES',
+      address: 'Casa Morada',
+      budgetDate: 'DICIEMBRE 07, 2026',
+      budgetNum: '002352',
+      eventDate: '09/12/2026',
+      eventTime: '5 horas (Horario diurno por definir)',
+      guests: '50',
+      currency: '€',
+      includeIva: 'no',
+      totalsNote: 'Precios expresados en Euros (Tasa BCV). No incluyen IVA. Nota Locación Casa Morada: horario nocturno (+6:00 pm) aplica €96/h + €120 extensión de personal; pagos por Zelle de la locación suman 3% de bancarización.',
+      mainItems: [
+        {
+          title: 'Alquiler de mobiliario de Mesas y Sillas (50 personas). Colores por definir.',
+          desc: 'Montaje completo de mesas y sillas para 50 personas con decoración de mesa (caminos de mesa, floreros y ambientación).',
+          qty: 1,
+          price: 760
+        }
+      ],
+      extraItems: [
+        {
+          title: 'Adicional "Picnic and paint" (10 personas)',
+          desc: 'Mesa para picnic + Cojines + Alfombra + Floreros y Camino de mesa + Lienzos, Caballetes, pinturas watercolor, pinceles, hueveras + copas de cristal.',
+          qty: 1,
+          price: 320
+        },
+        {
+          title: 'Kits de pintura adicionales (40 personas por turnos)',
+          desc: '40 kits individuales adicionales (lienzo, pinturas watercolor, pinceles y huevera) para rotación por turnos durante las 5 horas del evento.',
+          qty: 40,
+          price: 12
+        },
+        {
+          title: 'Alquiler de Locación: Jardín Casa Morada (Horario diurno 9:00 am - 6:00 pm)',
+          desc: 'Capacidad para 50 personas. Incluye: Valet parking, uso del baño principal, servicio de limpieza, Wi-Fi para asistentes, 20 sillas y 8 mesitas individuales. (Reserva con 50% en divisas efectivo o Zelle +3%).',
+          qty: 5,
+          price: 80
+        }
+      ],
+      condP2: DEFAULT_COND_P2.join('\n'),
+      condP3: DEFAULT_COND_P3.join('\n')
+    };
+
+    const PRESETS = {
+      mesas50: {
+        target: 'main',
+        title: 'Alquiler de mobiliario de Mesas y Sillas (50 personas). Colores por definir.',
+        desc: 'Montaje completo de mesas y sillas para 50 personas con decoración de mesa (caminos de mesa, floreros y ambientación).',
+        qty: 1,
+        price: 760
+      },
+      paint10: {
+        target: 'extra',
+        title: 'Adicional "Picnic and paint" (10 personas)',
+        desc: 'Mesa para picnic + Cojines + Alfombra + Floreros y Camino de mesa + Lienzos, Caballetes, pinturas watercolor, pinceles, hueveras + copas de cristal.',
+        qty: 1,
+        price: 320
+      },
+      kits40: {
+        target: 'extra',
+        title: 'Kits de pintura adicionales (40 personas por turnos)',
+        desc: '40 kits individuales adicionales (lienzo, pinturas watercolor, pinceles y huevera) para rotación por turnos.',
+        qty: 40,
+        price: 12
+      },
+      casamorada_dia: {
+        target: 'extra',
+        title: 'Alquiler de Locación: Jardín Casa Morada (Horario diurno 9:00 am - 6:00 pm)',
+        desc: 'Capacidad 50 personas. Incluye: Valet parking, baño principal, limpieza, Wi-Fi, 20 sillas y 8 mesitas individuales.',
+        qty: 5,
+        price: 80
+      },
+      casamorada_noche: {
+        target: 'extra',
+        title: 'Alquiler de Locación: Jardín Casa Morada (Tarifa nocturna desde 6:00 pm)',
+        desc: 'Tarifa nocturna (+20% sobre tarifa diurna). Hora máxima permitida: 3:00 am.',
+        qty: 5,
+        price: 96
+      },
+      casamorada_ext: {
+        target: 'extra',
+        title: 'Extensión de personal Casa Morada (Pago único nocturno / domingo)',
+        desc: 'Personal de seguridad, mantenimiento y gerencia requerido para eventos nocturnos o domingos.',
+        qty: 1,
+        price: 120
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    function formatMoney(num, currency) {
+      const rounded = Math.round(num * 100) / 100;
+      const isInt = Math.abs(rounded - Math.round(rounded)) < 0.001;
+      const formatted = isInt
+        ? Math.round(rounded).toLocaleString('es-VE')
+        : rounded.toLocaleString('es-VE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+      return `${currency}${formatted}`;
+    }
+
+    function formatQty(q) {
+      const n = Number(q) || 0;
+      return n > 0 && n < 10 && Number.isInteger(n) ? `0${n}` : `${n}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('in-client').value = state.client;
+      document.getElementById('in-address').value = state.address;
+      document.getElementById('in-budget-date').value = state.budgetDate;
+      document.getElementById('in-budget-num').value = state.budgetNum;
+      document.getElementById('in-event-date').value = state.eventDate;
+      document.getElementById('in-event-time').value = state.eventTime;
+      document.getElementById('in-guests').value = state.guests;
+      document.getElementById('in-currency').value = state.currency;
+      document.getElementById('in-iva').value = state.includeIva;
+      document.getElementById('in-totals-note').value = state.totalsNote;
+      document.getElementById('in-cond-p2').value = state.condP2;
+      document.getElementById('in-cond-p3').value = state.condP3;
+      renderItemsEditor('main');
+      renderItemsEditor('extra');
+    }
+
+    function renderItemsEditor(type) {
+      const list = type === 'main' ? state.mainItems : state.extraItems;
+      const container = document.getElementById(type === 'main' ? 'main-items-editor' : 'extra-items-editor');
+      container.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-editor-card';
+        card.innerHTML = `
+          <div class="item-editor-top">
+            <span>${type === 'main' ? 'Ítem Principal' : 'Adicional'} #${idx + 1}</span>
+            <button class="btn btn-danger btn-sm" data-remove="${type}" data-idx="${idx}">Eliminar</button>
+          </div>
+          <div class="form-group">
+            <label>Título</label>
+            <input type="text" data-field="title" data-type="${type}" data-idx="${idx}" value="${escapeHtml(item.title)}" />
+          </div>
+          <div class="form-group">
+            <label>Descripción / Incluye</label>
+            <textarea data-field="desc" data-type="${type}" data-idx="${idx}">${escapeHtml(item.desc)}</textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cantidad</label>
+              <input type="number" step="1" min="0" data-field="qty" data-type="${type}" data-idx="${idx}" value="${item.qty}" />
+            </div>
+            <div class="form-group">
+              <label>Precio Unitario</label>
+              <input type="number" step="0.01" min="0" data-field="price" data-type="${type}" data-idx="${idx}" value="${item.price}" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('input, textarea').forEach(el => {
+        el.addEventListener('input', e => {
+          const t = e.target.dataset.type;
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          const targetList = t === 'main' ? state.mainItems : state.extraItems;
+          targetList[i][f] = (f === 'qty' || f === 'price') ? Number(e.target.value) || 0 : e.target.value;
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const t = e.target.dataset.remove;
+          const i = Number(e.target.dataset.idx);
+          const targetList = t === 'main' ? state.mainItems : state.extraItems;
+          targetList.splice(i, 1);
+          renderItemsEditor(t);
+          renderPreview();
+        });
+      });
+    }
+
+    function renderPreview() {
+      document.getElementById('out-client').textContent = state.client || 'CLIENTE';
+      document.getElementById('out-address').textContent = state.address || 'Por Definir';
+      document.getElementById('out-budget-date').textContent = state.budgetDate;
+      document.getElementById('out-budget-num').textContent = state.budgetNum;
+      document.getElementById('out-event-date').textContent = state.eventDate;
+      document.getElementById('out-event-time').textContent = state.eventTime;
+      document.getElementById('out-guests').textContent = state.guests;
+
+      const tbody = document.getElementById('out-items-body');
+      tbody.innerHTML = '';
+
+      let subtotal = 0;
+
+      state.mainItems.forEach(item => {
+        const lineTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+        subtotal += lineTotal;
+        const tr = document.createElement('tr');
+        tr.className = 'row-main';
+        tr.innerHTML = `
+          <td>
+            <div class="item-title">${escapeHtml(item.title)}</div>
+            ${item.desc ? `<div class="item-desc">${escapeHtml(item.desc)}</div>` : ''}
+          </td>
+          <td class="col-cant num-cell">${formatQty(item.qty)}</td>
+          <td class="col-price num-cell">${formatMoney(item.price, state.currency)}</td>
+          <td class="col-total num-cell">${formatMoney(lineTotal, state.currency)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (state.extraItems.length > 0) {
+        const hdr = document.createElement('tr');
+        hdr.className = 'row-section-header';
+        hdr.innerHTML = `<td colspan="4">ITEMS ADICIONALES</td>`;
+        tbody.appendChild(hdr);
+
+        state.extraItems.forEach(item => {
+          const lineTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+          subtotal += lineTotal;
+          const tr = document.createElement('tr');
+          tr.className = 'row-additional';
+          tr.innerHTML = `
+            <td>
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              ${item.desc ? `<div class="item-desc">${escapeHtml(item.desc)}</div>` : ''}
+            </td>
+            <td class="col-cant num-cell">${formatQty(item.qty)}</td>
+            <td class="col-price num-cell">${formatMoney(item.price, state.currency)}</td>
+            <td class="col-total num-cell">${formatMoney(lineTotal, state.currency)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const totalsBox = document.getElementById('out-totals-box');
+      if (state.includeIva === 'yes') {
+        const iva = subtotal * 0.16;
+        const total = subtotal + iva;
+        totalsBox.innerHTML = `
+          <div class="totals-row subtotal-row">
+            <span>SUB-TOTAL SIN IVA</span>
+            <span>${formatMoney(subtotal, state.currency)}</span>
+          </div>
+          <div class="totals-row iva-row">
+            <span>IVA 16%</span>
+            <span>${formatMoney(iva, state.currency)}</span>
+          </div>
+          <div class="totals-row grand-total">
+            <span>TOTAL A PAGAR</span>
+            <span>${formatMoney(total, state.currency)}</span>
+          </div>
+          ${state.totalsNote ? `<div class="totals-note">${escapeHtml(state.totalsNote)}</div>` : ''}
+        `;
+      } else {
+        totalsBox.innerHTML = `
+          <div class="totals-row subtotal-row">
+            <span>SUB-TOTAL SIN IVA</span>
+            <span>${formatMoney(subtotal, state.currency)}</span>
+          </div>
+          <div class="totals-row grand-total">
+            <span>TOTAL A PAGAR (NO INCLUYE IVA)</span>
+            <span>${formatMoney(subtotal, state.currency)}</span>
+          </div>
+          ${state.totalsNote ? `<div class="totals-note">${escapeHtml(state.totalsNote)}</div>` : ''}
+        `;
+      }
+
+      // Render conditions
+      const p2Lines = state.condP2.split('\n').map(l => l.trim()).filter(Boolean);
+      const p3Lines = state.condP3.split('\n').map(l => l.trim()).filter(Boolean);
+      document.getElementById('out-cond-p2').innerHTML = p2Lines.map(l => `<li>${escapeHtml(l)}</li>`).join('');
+      const ol3 = document.getElementById('out-cond-p3');
+      ol3.setAttribute('start', p2Lines.length + 1);
+      ol3.innerHTML = p3Lines.map(l => `<li>${escapeHtml(l)}</li>`).join('');
+
+      try {
+        localStorage.setItem('avila_picnic_budget_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Bind static inputs
+    const fieldMap = [
+      ['in-client', 'client'],
+      ['in-address', 'address'],
+      ['in-budget-date', 'budgetDate'],
+      ['in-budget-num', 'budgetNum'],
+      ['in-event-date', 'eventDate'],
+      ['in-event-time', 'eventTime'],
+      ['in-guests', 'guests'],
+      ['in-currency', 'currency'],
+      ['in-iva', 'includeIva'],
+      ['in-totals-note', 'totalsNote'],
+      ['in-cond-p2', 'condP2'],
+      ['in-cond-p3', 'condP3']
+    ];
+
+    fieldMap.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, e => {
+        state[key] = e.target.value;
+        renderPreview();
+      });
+    });
+
+    document.getElementById('btn-add-main').addEventListener('click', () => {
+      state.mainItems.push({ title: 'Nuevo mobiliario / paquete', desc: '', qty: 1, price: 0 });
+      renderItemsEditor('main');
+      renderPreview();
+    });
+
+    document.getElementById('btn-add-extra').addEventListener('click', () => {
+      state.extraItems.push({ title: 'Nuevo ítem adicional', desc: '', qty: 1, price: 0 });
+      renderItemsEditor('extra');
+      renderPreview();
+    });
+
+    document.getElementById('btn-inc-num').addEventListener('click', () => {
+      const num = parseInt(state.budgetNum, 10);
+      if (!isNaN(num)) {
+        state.budgetNum = String(num + 1).padStart(state.budgetNum.length, '0');
+        document.getElementById('in-budget-num').value = state.budgetNum;
+        renderPreview();
+      }
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      syncInputsFromState();
+      renderPreview();
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const p = PRESETS[e.target.dataset.preset];
+        if (!p) return;
+        const item = { title: p.title, desc: p.desc, qty: p.qty, price: p.price };
+        if (p.target === 'main') {
+          state.mainItems.push(item);
+          renderItemsEditor('main');
+        } else {
+          state.extraItems.push(item);
+          renderItemsEditor('extra');
+        }
+        renderPreview();
+      });
+    });
+
+    document.getElementById('btn-print-pdf').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('btn-download-pdf').addEventListener('click', () => {
+      const cleanClient = (state.client || 'PRESUPUESTO').replace(/[^a-zA-Z0-9_-]+/g, '_').toUpperCase();
+      const cleanDate = (state.eventDate || '').replace(/[^0-9-]+/g, '-');
+      const filename = `PRESUPUESTO_${cleanClient}_${cleanDate}.pdf`;
+
+      if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+      }
+
+      const btn = document.getElementById('btn-download-pdf');
+      const originalText = btn.textContent;
+      btn.textContent = 'Generando PDF...';
+      btn.disabled = true;
+
+      const element = document.getElementById('pdf-document');
+      const prevGap = element.style.gap;
+      element.style.gap = '0';
+
+      const opt = {
+        margin: 0,
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        element.style.gap = prevGap;
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }).catch(() => {
+        element.style.gap = prevGap;
+        btn.textContent = originalText;
+        btn.disabled = false;
+        window.print();
+      });
+    });
+
+    // Initialize (check URL param ?fresh=1 to always load Molina default for automated PDF generation)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('fresh') !== '1') {
+      try {
+        const saved = localStorage.getItem('avila_picnic_budget_v1');
+        if (saved) state = JSON.parse(saved);
+      } catch (e) {}
+    }
+
+    syncInputsFromState();
+    renderPreview();
+  </script>
+</body>
+</html>
